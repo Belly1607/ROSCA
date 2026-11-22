@@ -2869,76 +2869,93 @@ app.patch(
   })
 );
 
-// ====================================================
-// UNKNOWN ROUTES
-// IMPORTANT: THIS MUST BE AFTER ALL API ROUTES
-// ====================================================
 
-app.use((req, res) => {
-  res.status(404).json({
-    message:
-      `Route not found: ${req.method} ${req.path}`
-  });
-});
+ // ====================================================
+ // FINANCIAL MANAGEMENT ROUTES
+ // ====================================================
 
-// ====================================================
-// GLOBAL ERROR HANDLER
-// ====================================================
+ require("./financialRoutes")(app, {
+   db,
+   authenticateToken,
+   authorizeRole,
+   asyncRoute,
+   fail,
+   httpError,
+   validId,
+   toCents,
+   money
+ });
 
-app.use((err, req, res, next) => {
-  console.error("Server error:", err);
+ // ====================================================
+ // UNKNOWN ROUTES
+ // IMPORTANT: MUST COME AFTER ALL API ROUTES
+ // ====================================================
 
-  if (err.code === "ER_DUP_ENTRY") {
-    return fail(
-      res,
-      409,
-      "Duplicate record already exists"
-    );
-  }
+ app.use((req, res) => {
+   res.status(404).json({
+     message:
+       `Route not found: ${req.method} ${req.path}`
+   });
+ });
 
-  if (err.status) {
-    return fail(
-      res,
-      err.status,
-      err.message
-    );
-  }
+ // ====================================================
+ // GLOBAL ERROR HANDLER
+ // ====================================================
 
-  res.status(500).json({
-    message:
-      "Server error. Check backend terminal."
-  });
-});
+ app.use((err, req, res, next) => {
+   console.error("Server error:", err);
 
-// ====================================================
-// START SERVER
-// ====================================================
+   if (err.code === "ER_DUP_ENTRY") {
+     return fail(
+       res,
+       409,
+       "Duplicate record already exists"
+     );
+   }
 
-async function startServer() {
-  if (!process.env.JWT_SECRET) {
-    throw new Error(
-      "JWT_SECRET missing from .env"
-    );
-  }
+   if (err.status) {
+     return fail(
+       res,
+       err.status,
+       err.message
+     );
+   }
 
-  await db.query("SELECT 1");
+   res.status(500).json({
+     message:
+       "Server error. Check backend terminal."
+   });
+ });
 
-  console.log(
-    "Connected to ROSCA MariaDB database"
-  );
+ // ====================================================
+ // START SERVER
+ // ====================================================
 
-  app.listen(PORT, () => {
-    console.log(
-      `UBC ROSCA server running on port ${PORT}`
-    );
-  });
-}
+ async function startServer() {
+   if (!process.env.JWT_SECRET) {
+     throw new Error(
+       "JWT_SECRET missing from .env"
+     );
+   }
 
-startServer().catch((err) => {
-  console.error(
-    "Startup failed:",
-    err.message
-  );
+   await db.query("SELECT 1");
 
-  process.exit(1);
-});
+   console.log(
+     "Connected to ROSCA MariaDB database"
+   );
+
+   app.listen(PORT, () => {
+     console.log(
+       `UBC ROSCA server running on port ${PORT}`
+     );
+   });
+ }
+
+ startServer().catch((err) => {
+   console.error(
+     "Startup failed:",
+     err.message
+   );
+
+   process.exit(1);
+ });

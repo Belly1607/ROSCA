@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { apiRequest } from "../utils/api";
 import "../page_css/Member.css";
+import FinancialTools from "../components/FinancialTools";
 
 const money = (value) =>
   Number(value || 0).toLocaleString("en-US", {
@@ -887,6 +888,7 @@ export default function Member() {
           </div>
         </div>
       )}
+      <FinancialTools/>
     </div>
   );
 }
