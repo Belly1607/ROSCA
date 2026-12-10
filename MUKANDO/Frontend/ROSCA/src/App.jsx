@@ -23,7 +23,7 @@ import Balance from "./pages/Balance";
 import Report from "./pages/Report";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
-
+import PWAInstallPrompt from "./components/PWAInstallPrompt";
 import { apiRequest } from "./utils/api";
 
 import "./App.css";
@@ -451,8 +451,11 @@ function AppContent() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AppContent />
-    </BrowserRouter>
+    <>
+      <BrowserRouter>
+        <AppContent />
+      </BrowserRouter>
+      <PWAInstallPrompt />
+    </>
   );
 }

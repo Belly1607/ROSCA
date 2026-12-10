@@ -6,7 +6,11 @@ const mysql = require("mysql2/promise");
 const cors = require("cors");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-
+const {
+  OVERDUE_INTEREST_PERCENT,
+  calculateOverdueInterestCents,
+  shouldApplyOverdueInterest
+} = require("./loanInterestRules");
 const app = express();
 const PORT = Number(process.env.PORT || 5000);
 
@@ -2292,39 +2296,50 @@ async function getLoanBalance(conn, id) {
 // ====================================================
 
 async function assessLateInterest(conn, id) {
+
+  // Get the loan balance.
+  // This also locks the loan row during the transaction.
   const balance = await getLoanBalance(conn, id);
 
   if (!balance) {
     return null;
   }
 
-  if (
-    ["paid", "cancelled"].includes(
-      balance.loan.status
-    )
-  ) {
+  // Only active and overdue loans can receive overdue interest.
+  if (!["active", "overdue"].includes(balance.loan.status)) {
     return balance;
   }
 
+  // Check whether the due date has passed.
   const [[check]] = await conn.query(
-    `SELECT
-       CURDATE() > ? AS overdue`,
+    `SELECT CURDATE() > ? AS overdue`,
     [balance.loan.due_date]
   );
 
-  if (!Number(check.overdue)) {
+  const isPastDue = Boolean(Number(check.overdue));
+
+  // Do not charge interest before the due date.
+  if (!isPastDue) {
     return balance;
   }
 
-  if (
-    balance.principalOutstanding > 0 &&
-    !balance.hasInterestCharge
-  ) {
-    const charge = Math.round(
-      balance.principalOutstanding * 0.20
+  // Determine whether this loan qualifies for the one-time charge.
+  const shouldCharge = shouldApplyOverdueInterest({
+    loanStatus: balance.loan.status,
+    isPastDue,
+    principalOutstandingCents: balance.principalOutstanding,
+    hasExistingCharge: balance.hasInterestCharge
+  });
+
+  // Apply 20% only to the principal that remains unpaid.
+  if (shouldCharge) {
+
+    const chargeCents = calculateOverdueInterestCents(
+      balance.principalOutstanding
     );
 
-    if (charge > 0) {
+    if (chargeCents > 0) {
+
       await conn.query(
         `INSERT INTO interest_charges
          (
@@ -2336,8 +2351,9 @@ async function assessLateInterest(conn, id) {
            charge_reason
          )
          VALUES (
-           ?, ?,
-           0.2000,
+           ?,
+           ?,
+           ?,
            ?,
            CURDATE(),
            'One-time 20% overdue interest'
@@ -2345,21 +2361,27 @@ async function assessLateInterest(conn, id) {
         [
           id,
           money(balance.principalOutstanding),
-          money(charge)
+          (OVERDUE_INTEREST_PERCENT / 100).toFixed(4),
+          money(chargeCents)
         ]
       );
+
     }
   }
 
+  // Update the loan status.
   if (balance.loan.status !== "overdue") {
+
     await conn.query(
       `UPDATE loans
        SET status = 'overdue'
        WHERE loan_id = ?`,
       [id]
     );
+
   }
 
+  // Fetch the balance again so the new interest is included.
   return getLoanBalance(conn, id);
 }
 

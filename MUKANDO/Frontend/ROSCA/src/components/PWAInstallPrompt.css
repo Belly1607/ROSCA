@@ -1,0 +1,57 @@
+
+.pwa-install-banner {
+  position: fixed;
+  bottom: 20px;
+  left: 16px;
+  right: 16px;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-left: 5px solid #7b1838;
+  border-radius: 12px;
+
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
+}
+
+.pwa-install-banner strong {
+  color: #7b1838;
+  font-size: 16px;
+}
+
+.pwa-install-banner p {
+  margin: 5px 0 0;
+  color: #555555;
+  font-size: 13px;
+}
+
+.pwa-install-banner button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 7px;
+  background: #7b1838;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.pwa-install-banner button:hover {
+  background: #5d1029;
+}
+
+@media (max-width: 480px) {
+  .pwa-install-banner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pwa-install-banner button {
+    width: 100%;
+  }
+}
