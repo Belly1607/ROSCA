@@ -1,0 +1,5 @@
+
+[build]
+  base = "Frontend/ROSCA"
+  command = "npm run build"
+  publish = "dist"
