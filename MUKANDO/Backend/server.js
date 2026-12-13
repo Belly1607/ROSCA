@@ -21,6 +21,7 @@ app.use(express.json({ limit: "100kb" }));
 // DATABASE CONNECTION
 // ====================================================
 
+
 const db = mysql.createPool({
   host: process.env.DB_HOST || "127.0.0.1",
   port: Number(process.env.DB_PORT || 3306),
@@ -29,8 +30,13 @@ const db = mysql.createPool({
   database: process.env.DB_NAME || "rosca_v2",
   waitForConnections: true,
   connectionLimit: 10,
-  decimalNumbers: false
+  decimalNumbers: false,
+  ssl: {
+    rejectUnauthorized: true
+  },
+  connectTimeout: 30000
 });
+
 
 // ====================================================
 // HELPERS
