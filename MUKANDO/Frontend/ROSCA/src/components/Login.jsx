@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import "../page_css/Login.css";
 
-const API = "http://localhost:5000";
+const API = "https://rosca-t9tf.onrender.com/" || "http://localhost:5000";
 
 const scriptures = [
   {
